@@ -22,3 +22,17 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local secrets, reports, and applicant data
+.env
+.env.*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+playwright/.cache/
+backups/
+*.bak
+exports/
+applicant-data/
+private-documents/
