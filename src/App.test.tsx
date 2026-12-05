@@ -1,7 +1,9 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import userEvent from '@testing-library/user-event'
+import { profiles } from './services/profiles'
+import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { AppRoutes } from './App'
+import { appRoutes } from './routes'
 
 beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({
@@ -17,7 +19,7 @@ afterEach(() => {
 })
 
 test('shows the dashboard and all seven empty states on the default route', async () => {
-  render(<MemoryRouter><AppRoutes /></MemoryRouter>)
+  render(<RouterProvider router={createMemoryRouter(appRoutes)} />)
   expect(screen.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
   expect(within(screen.getByRole('navigation', { name: 'Main navigation' }))
     .getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
@@ -31,7 +33,26 @@ test('shows the dashboard and all seven empty states on the default route', asyn
 })
 
 test('shows the 404 page with a dashboard link', () => {
-  render(<MemoryRouter initialEntries={['/unknown']}><AppRoutes /></MemoryRouter>)
+  render(<RouterProvider router={createMemoryRouter(appRoutes, { initialEntries: ['/unknown'] })} />)
   expect(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
   expect(screen.getByRole('link', { name: 'Back to dashboard' })).toHaveAttribute('href', '/')
+})
+
+test('retains the draft after a storage failure and lets the applicant retry', async () => {
+  const user = userEvent.setup()
+  const write = vi.spyOn(profiles, 'create').mockRejectedValueOnce(new Error('Synthetic write error'))
+  try {
+    render(<RouterProvider router={createMemoryRouter(appRoutes, { initialEntries: ['/profile'] })} />)
+    await user.click(await screen.findByRole('button', { name: 'Create profile' }))
+    await user.type(screen.getByLabelText('First name'), 'Example')
+    await user.type(screen.getByLabelText('Last name'), 'Test Applicant')
+    await user.click(screen.getByRole('button', { name: 'Save profile' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('The profile could not be saved')
+    expect(screen.getByLabelText('First name')).toHaveValue('Example')
+    expect(screen.getByLabelText('Last name')).toHaveValue('Test Applicant')
+    await user.click(screen.getByRole('button', { name: 'Save profile' }))
+    expect(await screen.findByRole('heading', { name: 'Example Test Applicant' })).toBeVisible()
+  } finally {
+    write.mockRestore()
+  }
 })

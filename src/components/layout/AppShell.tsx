@@ -3,13 +3,14 @@ import { ChevronRight, Languages, Leaf, Menu, Monitor, Moon, ShieldCheck, Sun, X
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { navigation, navigationGroups } from '../../constants/navigation'
-import type { Preferences } from '../../hooks/usePreferences'
+import { usePreferences } from '../../hooks/usePreferences'
 import { Badge, Button, ErrorState, LoadingState } from '../common/ui'
 
 const themes = { light: Sun, dark: Moon, system: Monitor } as const
 const nextTheme = { light: 'dark', dark: 'system', system: 'light' } as const
 
-export function AppShell({ preferences }: { preferences: Preferences }) {
+export function AppShell() {
+  const preferences = usePreferences()
   const { t } = useTranslation()
   const location = useLocation()
   const [mobileLocationKey, setMobileLocationKey] = useState<string | null>(null)
@@ -79,7 +80,7 @@ export function AppShell({ preferences }: { preferences: Preferences }) {
         {preferences.loading && <LoadingState>{t('loading')}</LoadingState>}
         {preferences.readFailed && <ErrorState>{t('readError')}</ErrorState>}
         {preferences.saveFailed && <ErrorState>{t('saveError')}</ErrorState>}
-        <Outlet />
+        <Outlet context={preferences} />
       </main>
       <footer>{t('independent')}</footer>
     </div>

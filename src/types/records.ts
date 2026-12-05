@@ -12,9 +12,24 @@ export interface Settings extends RecordMetadata {
   language: Language
 }
 
-export interface ApplicantProfile extends RecordMetadata {
+export interface ApplicantDetails {
+  firstName: string
+  lastName: string
+  dateOfBirth?: string
+  countryOfCitizenship?: string
+  permanentResidentSince?: string
+  firstArrivalDate?: string
+  province?: string
+  city?: string
+  notes?: string
+}
+
+export interface ApplicantProfile extends ApplicantDetails, RecordMetadata {
   id: string
 }
+
+export type StoredApplicantProfile = Pick<ApplicantProfile, 'id' | 'createdAt' | 'updatedAt'> &
+  Partial<ApplicantDetails>
 
 export interface Application extends RecordMetadata {
   id: string

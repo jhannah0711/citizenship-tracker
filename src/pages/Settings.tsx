@@ -1,10 +1,12 @@
+import { useOutletContext } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown } from 'lucide-react'
 import { Card, PageHeader } from '../components/common/ui'
 import type { Preferences } from '../hooks/usePreferences'
 import type { Language, Theme } from '../types/records'
 
-export function SettingsPage({ preferences }: { preferences: Preferences }) {
+export function SettingsPage() {
+  const preferences = useOutletContext<Preferences>()
   const { t } = useTranslation()
   const disabled = preferences.loading || preferences.readFailed
 

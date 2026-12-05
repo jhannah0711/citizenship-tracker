@@ -110,3 +110,45 @@ footer { margin: 0 clamp(16px, 3vw, 38px); border-top: 1px solid var(--border); 
   .dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .dashboard-card { min-height: 0; }
 }
+
+.profile-card { display: grid; gap: 16px; max-width: 850px; }
+.profile-card h2 { font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
+.profile-card > .button { justify-self: start; }
+.profile-muted { color: var(--muted); overflow-wrap: anywhere; }
+.profile-heading, .dashboard-profile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dashboard-profile { margin-bottom: var(--space); }
+.dashboard-profile .card-heading { margin: 0; min-width: 0; }
+.dashboard-profile .notice { margin: 0; }
+.profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; }
+.profile-wide { grid-column: 1 / -1; }
+.profile-field { display: grid; align-content: start; gap: 6px; }
+.profile-field label, .profile-details dt { font-size: .9rem; font-weight: 650; }
+.profile-field input, .profile-field textarea, .profile-field select {
+  width: 100%;
+  min-width: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+.profile-field select { appearance: auto; }
+.profile-field textarea { resize: vertical; }
+.profile-field [aria-invalid="true"] { border-color: var(--accent); }
+.field-error { color: var(--accent); font-size: .875rem; }
+.profile-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.profile-primary { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 650; }
+.profile-primary:hover { background: var(--accent); opacity: .9; }
+.profile-details dt { color: var(--muted); }
+.profile-details dd { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.profile-confirmation { margin: 0; }
+.profile-confirmation .profile-actions { margin-top: 10px; }
+@media (max-width: 600px) {
+  .profile-grid { grid-template-columns: minmax(0, 1fr); }
+}
