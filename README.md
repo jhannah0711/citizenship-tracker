@@ -28,10 +28,10 @@ Open [localhost:5173](http://localhost:5173). The dev server binds to localhost 
 
 React, TypeScript, Vite, Tailwind CSS, React Router, and Lucide power the shell and dashboard. i18next provides English and Korean translations. Dexie and Dexie React Hooks connect preferences to browser-local IndexedDB.
 
-The dashboard shows the saved applicant or a link to create a profile alongside the original application empty states. Settings supports English and Korean plus light, dark, and system themes. Applicant Profile supports creating, viewing, and editing one active applicant. Application management, travel history, eligibility, uploads, integrations, accounts, and synchronization are planned for later phases.
+The dashboard shows the saved applicant or a link to create a profile alongside the original application empty states. Settings supports English and Korean plus light, dark, and system themes. Applicant Profile supports creating, viewing, and editing one active applicant. Application supports one locally tracked adult citizenship grant record per applicant. Travel history, eligibility, uploads, integrations, accounts, and synchronization are planned for later phases.
 
 Only first and last names are required. Optional dates must be valid, on or before the browser’s local calendar day, and consistent with the date of birth when it is provided. Arrival and permanent residency dates can be entered in either order. Save commits changes to IndexedDB. Cancel and navigation away prompt before discarding a changed form.
 
-Preferences and profile information are stored by browser profile and origin. Changing browsers, ports, or profiles gives you separate storage. Clearing site data removes both. Keep passport numbers, SINs, UCIs, credentials, and sensitive documents out of profile notes and the repository. Profile deletion is deferred until related application records are designed.
+Preferences, profile information, and application records are stored by browser profile and origin. Changing browsers, ports, or profiles gives you separate storage. Clearing site data removes all local records. The optional application number and UCI are stored in this browser and displayed on the Application page. Keep passport numbers, SINs, UCIs, credentials, and sensitive documents out of profile notes and the repository. Profile deletion and application history are deferred.
 
 See [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md), and [Changelog](CHANGELOG.md).

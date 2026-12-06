@@ -31,7 +31,25 @@ export interface ApplicantProfile extends ApplicantDetails, RecordMetadata {
 export type StoredApplicantProfile = Pick<ApplicantProfile, 'id' | 'createdAt' | 'updatedAt'> &
   Partial<ApplicantDetails>
 
-export interface Application extends RecordMetadata {
+export const applicationTypes = ['adult_grant'] as const
+export const applicationStatuses = [
+  'draft', 'preparing', 'ready_to_submit', 'submitted', 'in_progress', 'completed', 'withdrawn', 'refused',
+] as const
+
+export interface ApplicationDetails {
+  applicationType: typeof applicationTypes[number]
+  status: typeof applicationStatuses[number]
+  targetApplicationDate?: string
+  submittedDate?: string
+  applicationNumber?: string
+  uci?: string
+  notes?: string
+}
+
+export interface Application extends ApplicationDetails, RecordMetadata {
   id: string
   applicantId: string
 }
+
+export type StoredApplication = Pick<Application, 'id' | 'applicantId' | 'createdAt' | 'updatedAt'> &
+  Partial<ApplicationDetails>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useBeforeUnload, useBlocker } from 'react-router-dom'
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges'
+import { DiscardConfirmation } from '../../components/common/DiscardConfirmation'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, ErrorState } from '../../components/common/ui'
 import { ActiveProfileExistsError, profiles } from '../../services/profiles'
@@ -20,28 +21,15 @@ export function ProfileEditor({ profile, onSaved, onCancel }: {
   const [attempted, setAttempted] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<'saveError' | 'alreadyExists' | null>(null)
-  const [cancelRequested, setCancelRequested] = useState(false)
   const submitting = useRef(false)
   const firstInput = useRef<HTMLInputElement>(null)
-  const keepEditing = useRef<HTMLButtonElement>(null)
   const dirty = fields.some(field => draft[field] !== initial[field] || invalidDates[field])
-  const blocker = useBlocker(dirty || saving)
-  const showConfirmation = !saving && (cancelRequested || blocker.state === 'blocked')
+  const guard = useUnsavedChanges(dirty, saving, onCancel)
   const errors = attempted ? { ...validateProfile(draft), ...invalidDates } : {}
 
   useEffect(() => {
     firstInput.current?.focus()
   }, [])
-
-  useEffect(() => {
-    if (showConfirmation) keepEditing.current?.focus()
-  }, [showConfirmation])
-
-  useBeforeUnload(event => {
-    if (!dirty && !saving) return
-    event.preventDefault()
-    event.returnValue = true
-  })
 
   function change(field: ProfileField, value: string, badInput = false) {
     setDraft(previous => ({ ...previous, [field]: value }))
@@ -57,7 +45,7 @@ export function ProfileEditor({ profile, onSaved, onCancel }: {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting.current || showConfirmation) return
+    if (submitting.current || guard.showConfirmation) return
     setAttempted(true)
     setSaveError(null)
     const fieldErrors = { ...validateProfile(draft), ...invalidDates }
@@ -95,7 +83,7 @@ export function ProfileEditor({ profile, onSaved, onCancel }: {
     <p className="profile-muted">{t('profile.requiredHint')}</p>
     {saveError && <ErrorState>{t(`profile.${saveError}`)}</ErrorState>}
     <form noValidate onSubmit={event => void submit(event)}>
-      <fieldset disabled={saving || showConfirmation} className="profile-grid">
+      <fieldset disabled={saving || guard.showConfirmation} className="profile-grid">
         {fields.map(field => {
           const id = `profile-${field}`
           const error = errors[field]
@@ -123,23 +111,10 @@ export function ProfileEditor({ profile, onSaved, onCancel }: {
         })}
         <div className="profile-actions profile-wide">
           <Button type="submit" className="profile-primary">{t(saving ? 'profile.saving' : 'profile.save')}</Button>
-          <Button onClick={() => dirty ? setCancelRequested(true) : onCancel()}>{t('profile.cancel')}</Button>
+          <Button onClick={guard.cancel}>{t('profile.cancel')}</Button>
         </div>
       </fieldset>
     </form>
-    {showConfirmation && <section className="notice profile-confirmation" aria-labelledby="profile-confirmation-title">
-      <p id="profile-confirmation-title" role="alert">{t('profile.unsaved')}</p>
-      <div className="profile-actions">
-        <Button ref={keepEditing} onClick={() => {
-          setCancelRequested(false)
-          if (blocker.state === 'blocked') blocker.reset()
-          requestAnimationFrame(() => firstInput.current?.focus())
-        }}>{t('profile.keepEditing')}</Button>
-        <Button onClick={() => {
-          if (blocker.state === 'blocked') blocker.proceed()
-          else onCancel()
-        }}>{t('profile.discard')}</Button>
-      </div>
-    </section>}
+    <DiscardConfirmation guard={guard} onKeep={() => firstInput.current?.focus()} />
   </Card>
 }

@@ -8,19 +8,19 @@
 | `src/components/common` | Shared buttons, cards, badges, page headers, and feedback states |
 | `src/components/layout` | Responsive shell, sidebar, breadcrumbs, and preference shortcuts |
 | `src/components/dashboard` | Application journey summary and empty states |
-| `src/features` | Applicant profile form and validation, plus reserved modules for eligibility, travel, documents, application, IRCC, study, timeline, and communication |
-| `src/pages` | Dashboard, profile, settings, route placeholders, and 404 |
+| `src/features` | Applicant profile and application forms and validation, plus reserved modules for eligibility, travel, documents, IRCC, study, timeline, and communication |
+| `src/pages` | Dashboard, profile, application, settings, route placeholders, and 404 |
 | `src/database` | Dexie schema and database instance |
-| `src/services` | Settings and applicant profile repositories |
+| `src/services` | Settings, applicant profile, and application repositories |
 | `src/hooks` | Reactive preferences and document-level theme and language |
 | `src/types` | Persisted record types |
-| `src/utils` | Reserved for shared pure utilities |
+| `src/utils` | Shared calendar date validation |
 | `src/constants` | Route and navigation metadata |
 | `src/locales` | i18next setup and English and Korean catalogs |
 | `src/styles` | Tailwind entry point, design tokens, and responsive styles |
 | `tests` | Playwright Chromium tests |
 
-React Router renders pages under a shared shell. The dashboard, profile, and settings have dedicated pages. The browser data router blocks internal navigation while a profile form has unsaved changes. The form registers a browser before-unload handler for reloads and tab exits. Future feature routes use a translated placeholder based on the route metadata. Unknown addresses render a 404 view in the shell. Static deployments using these browser routes require an index.html fallback for direct navigation.
+React Router renders pages under a shared shell. The dashboard, profile, application, and settings have dedicated pages. The browser data router blocks internal navigation while a profile or application form has unsaved changes. The form registers a browser before-unload handler for reloads and tab exits. Future feature routes use a translated placeholder based on the route metadata. Unknown addresses render a 404 view in the shell. Static deployments using these browser routes require an index.html fallback for direct navigation.
 
 ## IndexedDB schema
 
@@ -30,14 +30,20 @@ Database name is `citizenship-tracker`. The initial Dexie schema is version 1.
 | --- | --- | --- | --- |
 | `settings` | `id` (singleton `preferences`) | — | `theme`, `language`, `createdAt`, `updatedAt` |
 | `profiles` | `id` | — | `firstName`, `lastName`, `dateOfBirth`, `countryOfCitizenship`, `permanentResidentSince`, `firstArrivalDate`, `province`, `city`, `notes`, `createdAt`, `updatedAt` |
-| `applications` | `id` | `applicantId` | `applicantId`, `createdAt`, `updatedAt` |
+| `applications` | `id` | `applicantId` | `applicantId`, `applicationType`, `status`, `targetApplicationDate`, `submittedDate`, `applicationNumber`, `uci`, `notes`, `createdAt`, `updatedAt` |
 
-All IDs are strings and timestamps use UTC ISO 8601 strings. Preference updates merge inside a write transaction so concurrent changes to separate fields are preserved. Defaults are English and system theme, and the singleton is created on the first change. Phase 1A extends profile values within the existing table, so schema version 1 and all indexes stay in place. Existing metadata-only profile records remain editable under their original IDs. Application record management is deferred.
+All IDs are strings and timestamps use UTC ISO 8601 strings. Preference updates merge inside a write transaction so concurrent changes to separate fields are preserved. Defaults are English and system theme, and the singleton is created on the first change. Phase 1A extends profile values within the existing table, so schema version 1 and all indexes stay in place. Existing metadata-only profile records remain editable under their original IDs. Phase 1B also extends record values without changing the schema. Existing application rows with a matching applicant load with the default type and status until edited. Existing rows are preserved.
 
 Pages use reactive hooks for reads and repositories for writes. The profile repository reads the first key in the profiles table as the active applicant under the single-profile rule. Creation checks for an existing record and inserts a UUID inside one IndexedDB write transaction, including across simultaneous browser tabs. Updates keep the ID and creation timestamp and refresh the update timestamp. A future multi-applicant release can add explicit selection while retaining IDs for application relationships.
 
 Names are trimmed at save and must contain a non-whitespace character. Optional fields can be empty. Dates are validated as calendar strings against the browser’s current local date and stored as `YYYY-MM-DD` without converting them to timestamps. Birth is the lower bound for arrival and residency dates when present. The province selector stores a two-letter province or territory code. Validation runs in the form and the repository. A failed write leaves the draft available for retry.
 
+## Application records
+
+The repository verifies the applicant and writes the application in one transaction over both tables. An existing record for an applicant occupies the single record slot in every status. The index remains non-unique so future application history can use the same relationship. Updates retain the original application ID, applicant ID, and creation timestamp. Profile deletion is deferred.
+
+The initial type is `adult_grant` and the default status is `draft`. Target dates may be in the future. Submitted dates must be valid calendar dates on or before the browser’s local today and on or after the profile’s permanent residency date if available. Submitted, in-progress, and completed records require a submitted date. Target and actual dates are independent. Optional text is trimmed. The Application page is the source for the manually recorded status during this phase.
+
 ## Privacy
 
-IndexedDB is local to a browser profile and origin. Site data deletion can clear it, and private browsing may discard it when the session ends. The browser stores preferences and optional applicant information locally. There is no backend, account integration, or remote applicant data transfer. Avoid entering government identifiers or credentials in notes. The app provides personal records. IRCC remains the source of official processing updates.
+IndexedDB is local to a browser profile and origin. Site data deletion can clear it, and private browsing may discard it when the session ends. The browser stores preferences, applicant information, and application records locally, including the optional application number and UCI. There is no backend, account integration, or remote applicant data transfer. Avoid entering government identifiers or credentials in notes. The app provides personal records. IRCC remains the source of official processing updates.

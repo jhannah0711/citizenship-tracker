@@ -1,11 +1,11 @@
 import Dexie from 'dexie'
 import type { EntityTable } from 'dexie'
-import type { Application, StoredApplicantProfile, Settings } from '../types/records'
+import type { StoredApplication, StoredApplicantProfile, Settings } from '../types/records'
 
 export class TrackerDatabase extends Dexie {
   settings!: EntityTable<Settings, 'id'>
   profiles!: EntityTable<StoredApplicantProfile, 'id'>
-  applications!: EntityTable<Application, 'id'>
+  applications!: EntityTable<StoredApplication, 'id'>
 
   constructor(name = 'citizenship-tracker') {
     super(name)
