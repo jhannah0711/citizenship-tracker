@@ -1,26 +1,31 @@
 import { Link } from 'react-router-dom'
 import { UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Card, ErrorState } from '../common/ui'
-import { useActiveProfile } from '../../features/profile/useActiveProfile'
+import { Card } from '../common/ui'
+import { provinceCodes } from '../../features/profile/profileFields'
+import type { ApplicantProfile } from '../../types/records'
+import { isCalendarDate } from '../../utils/calendarDate'
 
-export function ApplicantSummary() {
+export function ApplicantSummary({ profile }: { profile: ApplicantProfile | null }) {
   const { t } = useTranslation()
-  const result = useActiveProfile()
-  if (!result) return null
-
-  const profile = result.profile
   const name = profile && [profile.firstName, profile.lastName].filter(Boolean).join(' ')
+  const province = provinceCodes.find(code => code === profile?.province)
+  const location = [profile?.city, province ? t(`profile.provinces.${province}`) : profile?.province].filter(Boolean).join(', ')
+  const residence = profile?.permanentResidentSince
 
   return <Card className="dashboard-profile">
     <div className="card-heading">
       <span className="card-icon"><UserRound size={19} aria-hidden="true" /></span>
       <div>
         <h2>{t('nav.profile')}</h2>
-        {!result.failed && <p className="profile-muted">{profile ? name || t('profile.incomplete') : t('profile.emptyTitle')}</p>}
+        <p className="profile-muted">{profile ? name || t('profile.incomplete') : t('profile.emptyTitle')}</p>
+        {location && <p className="profile-muted">{location}</p>}
+        {residence && isCalendarDate(residence) &&
+          <p className="profile-muted">{t('dashboard.residentSince', { date: residence })}</p>}
       </div>
     </div>
-    {result.failed ? <ErrorState>{t('profile.readError')}</ErrorState> :
-      <Link className="button" to="/profile" state={profile ? undefined : { createProfile: true }}>{t(profile ? 'profile.view' : 'profile.create')}</Link>}
+    <Link className="button" to="/profile" state={profile ? { editProfile: true } : { createProfile: true }}>
+      {t(profile ? 'profile.edit' : 'profile.create')}
+    </Link>
   </Card>
 }

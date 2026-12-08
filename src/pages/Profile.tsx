@@ -20,7 +20,9 @@ function ProfileContent({ result }: { result: NonNullable<ReturnType<typeof useA
   const { t } = useTranslation()
   const { state } = useLocation()
   const [editing, setEditing] = useState<{ profile: ApplicantProfile | null } | undefined>(() =>
-    state?.createProfile && !result.profile && !result.failed ? { profile: null } : undefined,
+    !result.failed && (result.profile ? state?.editProfile : state?.createProfile)
+      ? { profile: result.profile }
+      : undefined,
   )
   const [saved, setSaved] = useState<ApplicantProfile>()
   const current = result.profile

@@ -8,7 +8,7 @@
 | `src/components/common` | Shared buttons, cards, badges, page headers, and feedback states |
 | `src/components/layout` | Responsive shell, sidebar, breadcrumbs, and preference shortcuts |
 | `src/components/dashboard` | Application journey summary and empty states |
-| `src/features` | Applicant profile and application forms and validation, plus reserved modules for eligibility, travel, documents, IRCC, study, timeline, and communication |
+| `src/features` | Applicant profile and application forms and validation, dashboard queries and derived state, plus reserved modules for eligibility, travel, documents, IRCC, study, timeline, and communication |
 | `src/pages` | Dashboard, profile, application, settings, route placeholders, and 404 |
 | `src/database` | Dexie schema and database instance |
 | `src/services` | Settings, applicant profile, and application repositories |
@@ -42,7 +42,15 @@ Names are trimmed at save and must contain a non-whitespace character. Optional 
 
 The repository verifies the applicant and writes the application in one transaction over both tables. An existing record for an applicant occupies the single record slot in every status. The index remains non-unique so future application history can use the same relationship. Updates retain the original application ID, applicant ID, and creation timestamp. Profile deletion is deferred.
 
-The initial type is `adult_grant` and the default status is `draft`. Target dates may be in the future. Submitted dates must be valid calendar dates on or before the browser’s local today and on or after the profile’s permanent residency date if available. Submitted, in-progress, and completed records require a submitted date. Target and actual dates are independent. Optional text is trimmed. The Application page is the source for the manually recorded status during this phase.
+The initial type is `adult_grant` and the default status is `draft`. Target dates may be in the future. Submitted dates must be valid calendar dates on or before the browser’s local today and on or after the profile’s permanent residency date if available. Submitted, in-progress, and completed records require a submitted date. Target and actual dates are independent. Optional text is trimmed. The Application page edits the manually recorded status. The dashboard reads that same record.
+
+## Dashboard integration
+
+`useDashboardData` observes one query through Dexie React Hooks. It reads the active profile and uses its ID to look up the linked application. Returning to the dashboard starts a subscription and reads the latest records. The subscription also observes same-origin writes from other tabs. Read failures surface a retry button that runs the query again without writing to IndexedDB.
+
+`deriveDashboard` checks the applicant relationship and computes the next action and countdown from the current records. It suppresses the countdown for submitted, in-progress, and terminal statuses, and when a recorded submission date is on or before today. The countdown encodes validated calendar labels as UTC day boundaries for subtraction. The browser’s local calendar supplies the current day. `useLocalToday` schedules the next local midnight and rechecks on focus or visibility changes. These updates require no database writes or polling.
+
+The dashboard uses the existing applicant and application repositories, version 1 schema, and translation catalog. Its summaries omit birth dates, application numbers, UCIs, and private notes. Later-phase cards retain their empty states.
 
 ## Privacy
 

@@ -47,7 +47,7 @@ test('mobile menu opens and closes on navigation without horizontal overflow', a
   await menu.click()
   await expect(navigation.getByRole('link', { name: 'Travel History' })).toHaveAttribute('aria-current', 'page')
   await navigation.getByRole('link', { name: 'Dashboard' }).click()
-  await expect(page.getByText('No actions recorded')).toBeVisible()
+  await expect(page.getByText('Create an applicant profile.')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
 })
 

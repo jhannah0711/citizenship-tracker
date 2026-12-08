@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Connected the dashboard to live local applicant and application records with actionable links and retry on read failures.
+- Added localized next actions and a day-based countdown that refreshes at local midnight and yields to submission or final status information.
+- Verified same-tab navigation, cross-tab updates, reload persistence, Korean mobile layout, and countdown rollover.
+
+## Phase 1B
+
 - Added local application record creation and editing with a linked applicant, eight statuses, and bilingual validation.
 - Reused the version 1 IndexedDB schema and added transaction-safe application creation and shared unsaved-change protection.
 - Added application repository and Chromium tests, including recovery from a failed browser storage write.

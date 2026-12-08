@@ -18,14 +18,15 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('shows the dashboard and all seven empty states on the default route', async () => {
+test('shows the dashboard and the application and later-phase empty states on the default route', async () => {
   render(<RouterProvider router={createMemoryRouter(appRoutes)} />)
   expect(screen.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
   expect(within(screen.getByRole('navigation', { name: 'Main navigation' }))
     .getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
+  expect(await screen.findByText('No application recorded')).toBeVisible()
   for (const label of [
     'No application recorded', 'No checklist items yet', 'No presence data yet',
-    'No documents tracked', 'No milestones recorded', 'No deadlines recorded', 'No actions recorded',
+    'No documents tracked', 'No milestones recorded', 'No deadlines recorded',
   ]) {
     expect(screen.getByText(label)).toBeVisible()
   }

@@ -27,7 +27,7 @@ test('dashboard links to creation and shows the saved profile without changing a
   await expect(page.getByText('Example City', { exact: true })).toBeVisible()
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Dashboard' }).click()
   await expect(page.getByText("연습 Anne-Marie O'Example")).toBeVisible()
-  await expect(page.getByRole('link', { name: 'View profile' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Edit profile' })).toBeVisible()
   await expect(page.getByText('No application recorded')).toBeVisible()
 })
 
