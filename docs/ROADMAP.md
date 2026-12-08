@@ -12,4 +12,4 @@
 | 3 | Application preparation, manual IRCC updates, timeline, deadlines, correspondence notes, and expenses |
 | 4 | Citizenship test preparation, ceremony and passport planning, and reference resources |
 
-Phase 1B links each application to an existing applicant UUID. Before exposing profile deletion, define how to handle dependent records. Phase 1C reads the linked records using that stable applicant ID. The next planned phase is 1E. Travel history is deferred.
+Phase 1B links each application to an existing applicant UUID. Before exposing profile deletion, define how to handle dependent records. Phase 1C reads the linked records using that stable applicant ID. The next planned work is Phase 2, starting with Travel History and then Physical Presence. Its design is pending. See the [Phase 1 handoff](PHASE_1_HANDOFF.md).

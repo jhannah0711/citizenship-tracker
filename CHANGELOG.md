@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added V8 coverage thresholds, Chromium regression coverage, optional Firefox and WebKit smoke checks, and a GitHub Actions quality workflow.
+- Added regression coverage for legacy edit conflicts, write rollback, and keyboard focus. Fixed stale profile error entries masking current field validation.
+- Added testing, data model, user guide, and Phase 1 handoff documentation.
+
+## Phase 1D
+
 - Added version-compatible runtime record validation, shared calendar checks, and consistent trimming.
 - Prevented stale edits with per-write revision tokens and checked profile residency against recorded submission within a transaction.
 - Added localized integrity and conflict feedback and verified two-tab editing and persistent storage.

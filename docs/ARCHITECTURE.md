@@ -24,15 +24,7 @@ React Router renders pages under a shared shell. The dashboard, profile, applica
 
 ## IndexedDB schema
 
-Database name is `citizenship-tracker`. The initial Dexie schema is version 1.
-
-| Table | Primary key | Additional indexes | Record fields |
-| --- | --- | --- | --- |
-| `settings` | `id` (singleton `preferences`) | — | `theme`, `language`, `createdAt`, `updatedAt` |
-| `profiles` | `id` | — | `firstName`, `lastName`, `dateOfBirth`, `countryOfCitizenship`, `permanentResidentSince`, `firstArrivalDate`, `province`, `city`, `notes`, `createdAt`, `updatedAt` |
-| `applications` | `id` | `applicantId` | `applicantId`, `applicationType`, `status`, `targetApplicationDate`, `submittedDate`, `applicationNumber`, `uci`, `notes`, `createdAt`, `updatedAt` |
-
-All IDs are strings and timestamps use UTC ISO 8601 strings. Preference updates merge inside a write transaction so concurrent changes to separate fields are preserved. Defaults are English and system theme, and the singleton is created on the first change. Phase 1A extends profile values within the existing table, so schema version 1 and all indexes stay in place. Existing metadata-only profile records remain editable under their original IDs. Phase 1B also extends record values without changing the schema. Existing application rows with a matching applicant load with the default type and status until edited. Existing rows are preserved.
+The [data model](DATA_MODEL.md) lists all version 1 stores, fields, indexes, and constraints. Repositories in `src/services` own persistence. Screens consume repository results through React and Dexie React Hooks.
 
 Pages use reactive hooks for reads and repositories for writes. The profile repository reads the first key in the profiles table as the active applicant under the single-profile rule. Creation checks for an existing record and inserts a UUID inside one IndexedDB write transaction, including across simultaneous browser tabs. Updates keep the ID and creation timestamp and refresh the update timestamp. A future multi-applicant release can add explicit selection while retaining IDs for application relationships.
 

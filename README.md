@@ -20,6 +20,8 @@ Open [localhost:5173](http://localhost:5173). The dev server binds to localhost 
 | `npm run typecheck` | Check TypeScript in strict mode |
 | `npm run lint` | Run the installed Oxlint configuration |
 | `npm test` | Run Vitest with React Testing Library and Fake IndexedDB |
+| `npm run test:coverage` | Run Vitest with V8 coverage and regression thresholds |
+| `npm run test:e2e:smoke` | Run the optional Firefox and WebKit smoke scenario |
 | `npm run test:e2e` | Build and test the production preview with Chromium on localhost port 4173 |
 | `npm run build` | Type-check and generate `dist/` |
 | `npm run preview` | Preview the production build locally |
@@ -34,4 +36,4 @@ Only first and last names are required. Optional dates must be valid, on or befo
 
 Preferences, profile information, and application records are stored by browser profile and origin. Changing browsers, ports, or profiles gives you separate storage. Clearing site data removes all local records. The optional application number and UCI are stored in this browser and displayed on the Application page. Keep passport numbers, SINs, UCIs, credentials, and sensitive documents out of profile notes and the repository. Profile deletion and application history are deferred.
 
-See [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md), and [Changelog](CHANGELOG.md).
+See the [user guide](docs/USER_GUIDE.md), [architecture](docs/ARCHITECTURE.md), [data model](docs/DATA_MODEL.md), [testing guide](docs/TESTING.md), [Phase 1 handoff](docs/PHASE_1_HANDOFF.md), [roadmap](docs/ROADMAP.md), and [changelog](CHANGELOG.md).

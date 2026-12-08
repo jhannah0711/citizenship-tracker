@@ -47,3 +47,8 @@ test('uses local calendar fields for today, independent of the UTC date', () => 
   const local = new Date(2026, 11, 6, 23, 55)
   expect(calendarDaysUntil(localCalendarDate(local), '2026-12-07')).toBe(1)
 })
+
+test('handles a year boundary and rejects an invalid local reference date', () => {
+  expect(calendarDaysUntil('2026-12-31', '2027-01-01')).toBe(1)
+  expect(calendarDaysUntil('2026-13-01', '2027-01-01')).toBeNull()
+})

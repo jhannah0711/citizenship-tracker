@@ -34,7 +34,12 @@ export function ProfileEditor({ profile, onSaved, onCancel }: {
   }, [])
 
   function change(field: ProfileField, value: string, badInput = false) {
-    setWriteErrors(previous => ({ ...previous, [field]: undefined }))
+    setWriteErrors(previous => {
+      if (!previous[field]) return previous
+      const next = { ...previous }
+      delete next[field]
+      return next
+    })
     setDraft(previous => ({ ...previous, [field]: value }))
     if (profileFields[field] === 'date') {
       setInvalidDates(previous => {

@@ -96,3 +96,36 @@ test('detects existing duplicate applications and orphaned reads without deletin
   expect(await db.applications.count()).toBe(3)
   expect(db.verno).toBe(1)
 })
+
+test('assigns revisions when legacy records are edited and rejects another legacy editor', async () => {
+  const stamp = '2021-01-01T00:00:00.000Z'
+  await db.profiles.add({ id: 'old-profile', createdAt: stamp, updatedAt: stamp })
+  await db.applications.add({ id: 'old-application', applicantId: 'old-profile', createdAt: stamp, updatedAt: stamp })
+  const [profile, application] = await Promise.all([profiles.getActive(), applications.getActive('old-profile')])
+  expect(profile?.revision).toBeUndefined()
+  expect(application?.revision).toBeUndefined()
+  const nextProfile = await profiles.update('old-profile', profileDraft, profile?.revision)
+  const nextApplication = await applications.update('old-application', 'old-profile', applicationDraft, application?.revision)
+  expect(nextProfile).toMatchObject({ id: 'old-profile', createdAt: stamp, revision: expect.any(String) })
+  expect(nextApplication).toMatchObject({ id: 'old-application', applicantId: 'old-profile', createdAt: stamp, revision: expect.any(String) })
+  await expect(profiles.update('old-profile', profileDraft, undefined)).rejects.toMatchObject({ code: 'conflict' })
+  await expect(applications.update('old-application', 'old-profile', applicationDraft, undefined)).rejects.toMatchObject({ code: 'conflict' })
+})
+
+test('rolls back an application write that fails after the IndexedDB request succeeds', async () => {
+  const profile = await profiles.create(profileDraft)
+  const app = await applications.create(profile.id, applicationDraft)
+  const put = db.applications.put.bind(db.applications)
+  const injected = vi.spyOn(db.applications, 'put').mockImplementationOnce((record, key) =>
+    put(record, key).then(() => {
+      throw new Error('Synthetic transaction failure')
+    }),
+  )
+  try {
+    await expect(applications.update(app.id, profile.id, { ...applicationDraft, notes: 'Pending write' }, app.revision))
+      .rejects.toThrow('Synthetic transaction failure')
+    expect(await applications.getActive(profile.id)).toEqual(app)
+  } finally {
+    injected.mockRestore()
+  }
+})

@@ -1,3 +1,5 @@
+import { database } from './database/db'
+import { toDraft } from './features/profile/profileFields'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { profiles } from './services/profiles'
@@ -13,9 +15,11 @@ beforeEach(() => {
   }))
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
   vi.unstubAllGlobals()
+  await database.profiles.clear()
+  await database.applications.clear()
 })
 
 test('shows the dashboard and the application and later-phase empty states on the default route', async () => {
@@ -56,4 +60,23 @@ test('retains the draft after a storage failure and lets the applicant retry', a
   } finally {
     write.mockRestore()
   }
+})
+
+
+test('announces a missing submission date and returns keyboard focus after keeping a draft', async () => {
+  await profiles.create(toDraft({ firstName: 'Synthetic', lastName: 'Applicant' }))
+  const user = userEvent.setup()
+  render(<RouterProvider router={createMemoryRouter(appRoutes, { initialEntries: ['/application'] })} />)
+  await user.click(await screen.findByRole('button', { name: 'Create application' }))
+  await user.selectOptions(screen.getByLabelText('Application status'), 'submitted')
+  await user.click(screen.getByRole('button', { name: 'Save application' }))
+  const date = screen.getByLabelText('Submitted date')
+  expect(await screen.findByRole('alert')).toHaveTextContent('Enter a submitted date for this status.')
+  expect(date).toHaveAccessibleDescription(/Enter a submitted date/)
+  await user.click(screen.getByRole('button', { name: 'Cancel' }))
+  const keep = screen.getByRole('button', { name: 'Keep editing' })
+  expect(keep).toHaveFocus()
+  await user.keyboard('{Enter}')
+  expect(screen.getByLabelText('Application status')).toHaveValue('submitted')
+  expect(screen.queryByRole('button', { name: 'Keep editing' })).not.toBeInTheDocument()
 })
