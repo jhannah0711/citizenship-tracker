@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, ErrorState } from '../../components/common/ui'
 import { DiscardConfirmation } from '../../components/common/DiscardConfirmation'
+import { RecordError } from '../../services/recordErrors'
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges'
 import {
   ActiveApplicationExistsError, ApplicationValidationError, MissingApplicantError, applications,
@@ -57,14 +58,15 @@ export function ApplicationEditor({ applicant, record, onSaved, onCancel }: {
     setSaving(true)
     try {
       const saved = record
-        ? await applications.update(record.id, applicant.id, draft)
+        ? await applications.update(record.id, applicant.id, draft, record.revision)
         : await applications.create(applicant.id, draft)
       onSaved(saved)
     } catch (error) {
       if (error instanceof ApplicationValidationError) showErrors(error.fields)
-      else if (error instanceof ActiveApplicationExistsError) setSaveError('duplicate')
-      else if (error instanceof MissingApplicantError) setSaveError('missingApplicant')
-      else setSaveError('saveError')
+      else if (error instanceof ActiveApplicationExistsError) setSaveError('applicationRecord.duplicate')
+      else if (error instanceof MissingApplicantError) setSaveError('applicationRecord.missingApplicant')
+      else if (error instanceof RecordError) setSaveError(`records.${error.code}`)
+      else setSaveError('applicationRecord.saveError')
     } finally {
       setSaving(false)
       submitting.current = false
@@ -73,7 +75,7 @@ export function ApplicationEditor({ applicant, record, onSaved, onCancel }: {
 
   return <Card className="profile-card">
     <h2>{t(record ? 'applicationRecord.edit' : 'applicationRecord.create')}</h2>
-    {saveError && <ErrorState>{t(`applicationRecord.${saveError}`)}</ErrorState>}
+    {saveError && <ErrorState>{t(saveError)}</ErrorState>}
     <form ref={form} noValidate autoComplete="off" onSubmit={event => void submit(event)}>
       <fieldset disabled={saving || guard.showConfirmation} className="profile-grid">
         {fields.map(field => {

@@ -44,6 +44,16 @@ The repository verifies the applicant and writes the application in one transact
 
 The initial type is `adult_grant` and the default status is `draft`. Target dates may be in the future. Submitted dates must be valid calendar dates on or before the browser’s local today and on or after the profile’s permanent residency date if available. Submitted, in-progress, and completed records require a submitted date. Target and actual dates are independent. Optional text is trimmed. The Application page edits the manually recorded status. The dashboard reads that same record.
 
+## Validation and concurrent edits
+
+The feature validators own profile and application rules. Shared calendar helpers validate strict calendar labels, compare them with the browser’s local today or validated bounds, and leave date-only fields separate from UTC metadata timestamps. Write paths trim surrounding whitespace and keep each model’s existing empty-value representation. Profile drafts use empty strings and optional application fields use undefined. Identifiers remain strings and preserve leading zeros and internal characters.
+
+Repositories check record shape at read boundaries, including metadata, required values, dates, application enum values, and linked applicant existence. Safely recognizable legacy records can still be read. Duplicate or malformed stored records surface a localized integrity error. Reads do not alter stored data or present an invalid record as missing. Profile and application forms retain failed drafts. After a conflict, cancel and confirm discard to review the current record observed by the page.
+
+Both repositories issue a new opaque UUID revision on each committed write. The editor supplies its starting revision, which the repository compares inside the same transaction that writes the new value. This works even when two writes share the same timestamp. Version 1 records without a revision remain compatible and receive a revision on their next supported write. The field is unindexed, so the IndexedDB schema stays at version 1. Open older application code is not revision-aware.
+
+Profile updates and application writes use transactions over both profile and application stores. A profile update checks the linked submitted date before accepting a new residency date. An application write checks the latest profile, validates its dates and applicant association, and checks for duplicates. Any rejected operation aborts its transaction without changing the committed rows.
+
 ## Dashboard integration
 
 `useDashboardData` observes one query through Dexie React Hooks. It reads the active profile and uses its ID to look up the linked application. Returning to the dashboard starts a subscription and reads the latest records. The subscription also observes same-origin writes from other tabs. Read failures surface a retry button that runs the query again without writing to IndexedDB.

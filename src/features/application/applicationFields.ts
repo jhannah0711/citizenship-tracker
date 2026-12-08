@@ -1,6 +1,7 @@
+import { optionalText } from '../../utils/recordValidation'
 import { applicationStatuses, applicationTypes } from '../../types/records'
 import type { ApplicationDetails } from '../../types/records'
-import { isCalendarDate, localCalendarDate } from '../../utils/calendarDate'
+import { calendarDateError, localCalendarDate, precedesCalendarDate } from '../../utils/calendarDate'
 
 export type ApplicationField = keyof ApplicationDetails
 export type ApplicationDraft = Record<ApplicationField, string>
@@ -21,22 +22,34 @@ export function toApplicationDraft(record?: Partial<ApplicationDetails>): Applic
   }
 }
 
+export function normalizeApplication(draft: ApplicationDraft): ApplicationDraft {
+  const normalized = { ...draft }
+  for (const field of optionalFields) normalized[field] = optionalText(draft[field]) ?? ''
+  return normalized
+}
+
+export function isApplicationType(value: unknown): value is ApplicationDetails['applicationType'] {
+  return applicationTypes.some(type => type === value)
+}
+
+export function isApplicationStatus(value: unknown): value is ApplicationDetails['status'] {
+  return applicationStatuses.some(status => status === value)
+}
+
 export function validateApplication(draft: ApplicationDraft, residenceDate?: string, now = new Date()): ApplicationErrors {
   const errors: ApplicationErrors = {}
-  if (!applicationTypes.some(type => type === draft.applicationType)) errors.applicationType = 'invalidType'
-  if (!applicationStatuses.some(status => status === draft.status)) errors.status = 'invalidStatus'
+  if (!isApplicationType(draft.applicationType)) errors.applicationType = 'invalidType'
+  if (!isApplicationStatus(draft.status)) errors.status = 'invalidStatus'
 
-  const { targetApplicationDate, submittedDate, status } = draft
-  if (targetApplicationDate && !isCalendarDate(targetApplicationDate)) errors.targetApplicationDate = 'invalidDate'
-  if (!submittedDate) {
-    if (['submitted', 'in_progress', 'completed'].includes(status)) errors.submittedDate = 'submittedRequired'
-  } else if (!isCalendarDate(submittedDate)) {
-    errors.submittedDate = 'invalidDate'
-  } else if (submittedDate > localCalendarDate(now)) {
-    errors.submittedDate = 'futureDate'
-  } else if (residenceDate && submittedDate < residenceDate) {
-    errors.submittedDate = 'beforeResidence'
+  const { targetApplicationDate, submittedDate, status } = normalizeApplication(draft)
+  if (targetApplicationDate) errors.targetApplicationDate = calendarDateError(targetApplicationDate)
+  if (submittedDate) {
+    errors.submittedDate = calendarDateError(submittedDate, localCalendarDate(now)) ??
+      (precedesCalendarDate(submittedDate, residenceDate) ? 'beforeResidence' : undefined)
+  } else if (['submitted', 'in_progress', 'completed'].includes(status)) {
+    errors.submittedDate = 'submittedRequired'
   }
-
+  if (!errors.targetApplicationDate) delete errors.targetApplicationDate
+  if (!errors.submittedDate) delete errors.submittedDate
   return errors
 }

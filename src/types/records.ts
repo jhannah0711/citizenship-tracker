@@ -26,9 +26,10 @@ export interface ApplicantDetails {
 
 export interface ApplicantProfile extends ApplicantDetails, RecordMetadata {
   id: string
+  revision?: string
 }
 
-export type StoredApplicantProfile = Pick<ApplicantProfile, 'id' | 'createdAt' | 'updatedAt'> &
+export type StoredApplicantProfile = Pick<ApplicantProfile, 'id' | 'createdAt' | 'updatedAt' | 'revision'> &
   Partial<ApplicantDetails>
 
 export const applicationTypes = ['adult_grant'] as const
@@ -49,7 +50,8 @@ export interface ApplicationDetails {
 export interface Application extends ApplicationDetails, RecordMetadata {
   id: string
   applicantId: string
+  revision?: string
 }
 
-export type StoredApplication = Pick<Application, 'id' | 'applicantId' | 'createdAt' | 'updatedAt'> &
+export type StoredApplication = Pick<Application, 'id' | 'applicantId' | 'createdAt' | 'updatedAt' | 'revision'> &
   Partial<ApplicationDetails>

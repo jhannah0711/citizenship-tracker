@@ -12,3 +12,13 @@ export function isCalendarDate(value: string): boolean {
   const daysInMonth = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
   return year > 0 && month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth[month - 1]
 }
+
+// Bounds are validated calendar labels. Their ISO representation sorts chronologically.
+export function calendarDateError(value: string, max?: string): 'invalidDate' | 'futureDate' | undefined {
+  if (!isCalendarDate(value)) return 'invalidDate'
+  if (max && value > max) return 'futureDate'
+}
+
+export function precedesCalendarDate(value: string, lowerBound: string | undefined): boolean {
+  return Boolean(lowerBound && isCalendarDate(lowerBound) && value < lowerBound)
+}

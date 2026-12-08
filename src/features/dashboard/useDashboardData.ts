@@ -1,3 +1,4 @@
+import { readErrorKey } from '../../services/recordErrors'
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { applications } from '../../services/applications'
@@ -6,7 +7,7 @@ import type { ApplicantProfile, Application } from '../../types/records'
 
 type Result = { attempt: number } & (
   { state: 'ready'; applicant: ApplicantProfile | null; application: Application | null } |
-  { state: 'error' }
+  { state: 'error'; errorKey: string }
 )
 
 export function useDashboardData() {
@@ -16,8 +17,8 @@ export function useDashboardData() {
       const applicant = await profiles.getActive()
       const application = applicant ? await applications.getActive(applicant.id) : null
       return { attempt, state: 'ready', applicant, application }
-    } catch {
-      return { attempt, state: 'error' }
+    } catch (error) {
+      return { attempt, state: 'error', errorKey: readErrorKey(error, 'dashboard.readError') }
     }
   }, [attempt])
 

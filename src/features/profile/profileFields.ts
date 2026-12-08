@@ -1,4 +1,5 @@
-import { isCalendarDate, localCalendarDate } from '../../utils/calendarDate'
+import { calendarDateError, localCalendarDate, precedesCalendarDate } from '../../utils/calendarDate'
+import { optionalText } from '../../utils/recordValidation'
 import type { ApplicantDetails } from '../../types/records'
 
 export const provinceCodes = [
@@ -21,7 +22,7 @@ export type ProfileField = keyof ApplicantDetails
 export const fields = Object.keys(profileFields) as ProfileField[]
 export type ProfileDraft = Record<ProfileField, string>
 export type ProfileErrors = Partial<Record<ProfileField,
-  'required' | 'invalidDate' | 'futureDate' | 'beforeBirth' | 'invalidProvince'>>
+  'required' | 'invalidDate' | 'futureDate' | 'beforeBirth' | 'invalidProvince' | 'afterSubmission'>>
 
 export function toDraft(details?: ApplicantDetails): ProfileDraft {
   return {
@@ -42,17 +43,16 @@ export function validateProfile(draft: ProfileDraft, now = new Date()): ProfileE
   const today = localCalendarDate(now)
 
   for (const field of ['firstName', 'lastName'] as const) {
-    if (!draft[field].trim()) errors[field] = 'required'
+    if (!optionalText(draft[field])) errors[field] = 'required'
   }
 
   for (const field of ['dateOfBirth', 'permanentResidentSince', 'firstArrivalDate'] as const) {
     const value = draft[field]
     if (!value) continue
-    if (!isCalendarDate(value)) {
-      errors[field] = 'invalidDate'
-    } else if (value > today) {
-      errors[field] = 'futureDate'
-    } else if (field !== 'dateOfBirth' && draft.dateOfBirth && !errors.dateOfBirth && value < draft.dateOfBirth) {
+    const error = calendarDateError(value, today)
+    if (error) {
+      errors[field] = error
+    } else if (field !== 'dateOfBirth' && !errors.dateOfBirth && precedesCalendarDate(value, draft.dateOfBirth)) {
       errors[field] = 'beforeBirth'
     }
   }

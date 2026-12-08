@@ -27,7 +27,7 @@ test('serializes creates across connections, updates the same ID, and preserves 
     if (!profile) throw new Error('Expected a saved profile')
     expect(profile).toMatchObject({ firstName: '예시 Anne-Marie', lastName: "O'Example", dateOfBirth: '2000-02-29', city: '' })
     await vi.waitFor(() => expect(new Date().toISOString() > profile.updatedAt).toBe(true))
-    const updated = await other.update(profile.id, { ...draft, city: 'Example City' })
+    const updated = await other.update(profile.id, { ...draft, city: 'Example City' }, profile.revision)
     expect(updated).toMatchObject({ id: profile.id, createdAt: profile.createdAt, city: 'Example City' })
     expect(updated.updatedAt > profile.updatedAt).toBe(true)
     expect(await repository.getActive()).toEqual(updated)
@@ -48,9 +48,9 @@ test('rejects invalid writes and preserves metadata-only records from schema v1'
     const createdAt = '2025-01-01T00:00:00.000Z'
     await db.profiles.add({ id: 'legacy-id', createdAt, updatedAt: createdAt })
     expect(await repository.getActive()).toMatchObject({ id: 'legacy-id', firstName: '', lastName: '' })
-    await expect(repository.update('legacy-id', { ...draft, dateOfBirth: '2000-02-30' })).rejects.toThrow('Invalid applicant profile')
+    await expect(repository.update('legacy-id', { ...draft, dateOfBirth: '2000-02-30' }, undefined)).rejects.toThrow('Invalid applicant profile')
     expect(await db.profiles.get('legacy-id')).toEqual({ id: 'legacy-id', createdAt, updatedAt: createdAt })
-    expect(await repository.update('legacy-id', draft)).toMatchObject({ id: 'legacy-id', createdAt })
+    expect(await repository.update('legacy-id', draft, undefined)).toMatchObject({ id: 'legacy-id', createdAt })
   } finally {
     await db.delete()
   }

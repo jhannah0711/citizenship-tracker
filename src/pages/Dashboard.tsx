@@ -15,7 +15,7 @@ export function Dashboard() {
     <PageHeader title={t('nav.dashboard')} description={t('descriptions.dashboard')} />
     {!result && <LoadingState>{t('dashboard.loading')}</LoadingState>}
     {result?.state === 'error' && <div className="dashboard-retry">
-      <ErrorState>{t('dashboard.readError')}</ErrorState>
+      <ErrorState>{t(result.errorKey)}</ErrorState>
       <Button onClick={retry}>{t('dashboard.retry')}</Button>
     </div>}
     {result?.state === 'ready' && <ApplicantSummary profile={result.applicant} />}

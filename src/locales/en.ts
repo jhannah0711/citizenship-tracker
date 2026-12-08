@@ -40,6 +40,11 @@ export default {
   language: 'Language',
   themes: { light: 'Light', dark: 'Dark', system: 'System' },
   languages: { en: 'English', ko: '한국어' },
+  records: {
+    invalidRecord: 'A saved record is invalid or inconsistent. It was left untouched. Contact support before making changes to browser storage.',
+    conflict: 'This record changed in another tab or editing session. Your draft is still here. To review the latest saved record, select Cancel and confirm discarding your draft.',
+    missingRecord: 'The record is no longer available. Your draft is still here.',
+  },
   profile: {
     loading: 'Loading applicant profile…',
     emptyTitle: 'No applicant profile yet',
@@ -61,6 +66,7 @@ export default {
       firstArrivalDate: 'First arrival date', province: 'Province or territory', city: 'City', notes: 'Notes',
     },
     validation: {
+      afterSubmission: 'The permanent residency date cannot come after the recorded application submission date.',
       required: 'Enter a name.', invalidDate: 'Enter a valid calendar date.',
       futureDate: 'The date cannot be in the future.',
       beforeBirth: 'The date cannot be before the date of birth.',

@@ -40,6 +40,11 @@ export default {
   language: '언어',
   themes: { light: '라이트', dark: '다크', system: '시스템' },
   languages: { en: 'English', ko: '한국어' },
+  records: {
+    invalidRecord: '저장된 기록이 유효하지 않거나 서로 일치하지 않습니다. 기록은 변경되지 않았습니다. 브라우저 저장소를 변경하기 전에 지원을 요청하세요.',
+    conflict: '다른 탭이나 편집 세션에서 이 기록을 변경했습니다. 입력 내용은 유지됩니다. 최신 저장 기록을 보려면 취소를 누르고 변경 사항을 버릴지 확인하세요.',
+    missingRecord: '기록을 더 이상 찾을 수 없습니다. 입력 내용은 유지됩니다.',
+  },
   profile: {
     loading: '신청자 프로필을 불러오는 중…',
     emptyTitle: '아직 신청자 프로필이 없습니다',
@@ -61,6 +66,7 @@ export default {
       firstArrivalDate: '최초 입국일', province: '주 또는 준주', city: '도시', notes: '메모',
     },
     validation: {
+      afterSubmission: '영주권 취득일은 기록된 신청 제출일보다 늦을 수 없습니다.',
       required: '이 항목을 입력하세요.', invalidDate: '유효한 날짜를 입력하세요.',
       futureDate: '미래 날짜는 입력할 수 없습니다.',
       beforeBirth: '생년월일 이전 날짜는 입력할 수 없습니다.',

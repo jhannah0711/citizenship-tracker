@@ -1,3 +1,4 @@
+import { readErrorKey } from '../services/recordErrors'
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
@@ -14,22 +15,21 @@ export function ApplicationRecordPage() {
   const result = useLiveQuery(async () => {
     try {
       const applicant = await profiles.getActive()
-      return { applicant, record: applicant ? await applications.getActive(applicant.id) : null, failed: false }
-    } catch {
-      return { applicant: null, record: null, failed: true }
+      return { applicant, record: applicant ? await applications.getActive(applicant.id) : null, failed: false } as const
+    } catch (error) {
+      return { applicant: null, record: null, failed: true, errorKey: readErrorKey(error, 'applicationRecord.readError') } as const
     }
   }, [])
   const [editing, setEditing] = useState<{ applicant: ApplicantProfile; record: Application | null }>()
-  const [saved, setSaved] = useState<Application>()
-  const live = result?.record
-  const record = saved && (!live || saved.updatedAt > live.updatedAt) ? saved : live
+  const [saved, setSaved] = useState(false)
+  const record = result?.record
   const activeApplicant = result?.applicant
-  const applicant = activeApplicant ?? editing?.applicant
+  const applicant = editing && editing.applicant.id !== activeApplicant?.id ? editing.applicant : activeApplicant
 
   return <>
     <PageHeader title={t('nav.application')} description={t('applicationRecord.description')} />
     {!result && <LoadingState>{t('applicationRecord.loading')}</LoadingState>}
-    {result?.failed && <ErrorState>{t('applicationRecord.readError')}</ErrorState>}
+    {result?.failed && <ErrorState>{t(result.errorKey)}</ErrorState>}
     {applicant && <p className="profile-muted application-applicant">
       {t('applicationRecord.applicant', {
         name: [applicant.firstName, applicant.lastName].filter(Boolean).join(' ') || t('profile.incomplete'),
@@ -38,8 +38,8 @@ export function ApplicationRecordPage() {
     {editing ? <ApplicationEditor
       applicant={applicant ?? editing.applicant} record={editing.record}
       onCancel={() => setEditing(undefined)}
-      onSaved={value => {
-        setSaved(value)
+      onSaved={() => {
+        setSaved(true)
         setEditing(undefined)
       }}
     /> : result && !result.failed && (activeApplicant ? <>

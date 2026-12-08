@@ -44,18 +44,18 @@ test('requires a linked applicant, serializes creation, and preserves record ide
     expect(await db.applications.count()).toBe(1)
     const saved = await second.getActive(applicant.id)
     if (!saved) throw new Error('Expected application')
-    await expect(repository.update(saved.id, applicant.id, { ...draft, status: 'completed' })).rejects.toBeInstanceOf(ApplicationValidationError)
+    await expect(repository.update(saved.id, applicant.id, { ...draft, status: 'completed' }, saved.revision)).rejects.toBeInstanceOf(ApplicationValidationError)
     expect(await second.getActive(applicant.id)).toEqual(saved)
     vi.setSystemTime(new Date('2027-12-01T00:00:00Z'))
     const updated = await second.update(saved.id, applicant.id, {
       ...draft, status: 'submitted', submittedDate: '2024-01-01', applicationNumber: '  TEST-01  ', uci: '  ', notes: '  Example  ',
-    })
+    }, saved.revision)
     expect(updated).toMatchObject({
       id: saved.id, applicantId: applicant.id, createdAt: saved.createdAt, updatedAt: '2027-12-01T00:00:00.000Z',
       applicationNumber: 'TEST-01', notes: 'Example', uci: undefined,
     })
     await db.profiles.add({ ...applicant, id: 'other-applicant' })
-    await expect(repository.update(saved.id, 'other-applicant', draft)).rejects.toThrow('Application unavailable')
+    await expect(repository.update(saved.id, 'other-applicant', draft, updated.revision)).rejects.toThrow('Application unavailable')
     expect(await repository.getActive(applicant.id)).toEqual(updated)
   } finally {
     other.close()
@@ -70,7 +70,7 @@ test('loads and updates metadata-only version 1 records in place', async () => {
     await db.applications.add({ id: 'legacy', applicantId: applicant.id, createdAt: stamp, updatedAt: stamp })
     const repository = createApplicationRepository(db)
     expect(await repository.getActive(applicant.id)).toMatchObject({ id: 'legacy', status: 'draft', applicationType: 'adult_grant' })
-    expect(await repository.update('legacy', applicant.id, { ...draft, status: 'preparing' }))
+    expect(await repository.update('legacy', applicant.id, { ...draft, status: 'preparing' }, undefined))
       .toMatchObject({ id: 'legacy', createdAt: stamp, status: 'preparing' })
     expect(db.verno).toBe(1)
   } finally {

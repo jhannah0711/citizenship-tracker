@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added version-compatible runtime record validation, shared calendar checks, and consistent trimming.
+- Prevented stale edits with per-write revision tokens and checked profile residency against recorded submission within a transaction.
+- Added localized integrity and conflict feedback and verified two-tab editing and persistent storage.
+
+## Phase 1C
+
 - Connected the dashboard to live local applicant and application records with actionable links and retry on read failures.
 - Added localized next actions and a day-based countdown that refreshes at local midnight and yields to submission or final status information.
 - Verified same-tab navigation, cross-tab updates, reload persistence, Korean mobile layout, and countdown rollover.
